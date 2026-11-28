@@ -1035,7 +1035,7 @@ export function mount(host, opts) {
   function hfAll() { if (hf) hfUpdate(0, GRID - 1, 0, GRID - 1); }
   // nanošenje duhana kistom oko tačke (px, pz) u koordinatama otvora (-1..1)
   function hfDeposit(px, pz, dt) {
-    const rb = 0.27, rate = 3.1 * dt, h = hf.h;
+    const rb = 0.3, rate = 5.2 * dt, h = hf.h;
     const gx0 = Math.floor(((px - rb * 2) + 1) / 2 * GRID), gx1 = Math.ceil(((px + rb * 2) + 1) / 2 * GRID), gz0 = Math.floor(((pz - rb * 2) + 1) / 2 * GRID), gz1 = Math.ceil(((pz + rb * 2) + 1) / 2 * GRID);
     for (let gz = Math.max(0, gz0); gz <= Math.min(GRID - 1, gz1); gz++) for (let gx = Math.max(0, gx0); gx <= Math.min(GRID - 1, gx1); gx++) {
       const c = gx + gz * GRID;
