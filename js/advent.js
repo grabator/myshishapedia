@@ -67,6 +67,14 @@
     var status = document.getElementById('adv-status');
     var next = document.getElementById('adv-next');
     var share = document.getElementById('adv-share');
+    var tn = document.getElementById('adv-tn');
+    var go = document.getElementById('adv-go');
+    if (tn) tn.textContent = state.mode === 'live' ? state.today : 24;
+    if (go) {
+      var live = state.mode === 'live';
+      setText(go, go.getAttribute(live ? 'data-open' : 'data-browse'));
+      go.setAttribute('href', '#day-' + (live ? state.today : 1));
+    }
     if (state.mode === 'live') {
       setText(status, tx('statustoday').replace('{d}', state.today));
       next.hidden = state.today >= 24;
@@ -126,6 +134,17 @@
       return;
     }
     if (li.classList.contains('is-ready')) openDoor(li);
+  });
+
+  var goBtn = document.getElementById('adv-go');
+  if (goBtn) goBtn.addEventListener('click', function (e) {
+    var n = state.mode === 'live' ? state.today : 1;
+    var li = document.getElementById('day-' + n);
+    if (!li) return;
+    e.preventDefault();
+    li.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    if (li.classList.contains('is-ready')) setTimeout(function () { openDoor(li); }, reduced ? 0 : 520);
+    else { var f = li.querySelector('.adv-day__in a, .adv-door'); if (f) f.focus({ preventScroll: true }); }
   });
 
   document.getElementById('adv-share').addEventListener('click', function () {

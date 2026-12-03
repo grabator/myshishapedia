@@ -37,7 +37,8 @@
       h1: 'Adventski kalendar nargile',
       lead: 'Od 1. do 24. decembra iza svakog prozorčića čeka jedan zimski okus ili miks: začini, krema, čokolada i led. Vrati se svaki dan, današnji prozorčić svijetli.',
       flavor: 'Okus', mix: 'Miks', day: 'Dan', door: 'Prozorčić {d}',
-      locked: 'Otvara se {d}. decembra', open: 'Otvori', today: 'Danas',
+      locked: 'Otvara se {d}. decembra', lockedShort: '{d}. dec.', open: 'Otvori', today: 'Danas',
+      todayCard: 'Današnji prozorčić', todayGo: 'Otvori danas', allOpen: 'Svi prozorčići su otvoreni', browse: 'Pogledaj kalendar', of24: 'od 24',
       statusToday: 'Danas je otvoren prozorčić {d}.', statusNext: 'Sljedeći za {t}',
       statusDone: 'Svih 24 prozorčića je otvoreno. Sretni praznici i ugodne sesije!',
       statusBefore: 'Kalendar počinje 1. decembra. Do tada su svi prozorčići otvoreni za pregled.',
@@ -61,7 +62,8 @@
       h1: 'Hookah advent calendar',
       lead: 'From December 1 to 24, a winter flavor or mix waits behind every door: spice, cream, chocolate and ice. Come back every day, today’s door is glowing.',
       flavor: 'Flavor', mix: 'Mix', day: 'Day', door: 'Door {d}',
-      locked: 'Opens December {d}', open: 'Open', today: 'Today',
+      locked: 'Opens December {d}', lockedShort: 'Dec {d}', open: 'Open', today: 'Today',
+      todayCard: 'Today\u2019s door', todayGo: 'Open today', allOpen: 'Every door is open', browse: 'Browse the calendar', of24: 'of 24',
       statusToday: 'Door {d} is open today.', statusNext: 'Next one in {t}',
       statusDone: 'All 24 doors are open. Happy holidays and enjoy your sessions!',
       statusBefore: 'The calendar starts on December 1. Until then, every door is open to browse.',
@@ -85,7 +87,8 @@
       h1: 'Shisha-Adventskalender',
       lead: 'Vom 1. bis 24. Dezember wartet hinter jedem Türchen ein Winter-Geschmack oder Mix: Gewürze, Sahne, Schokolade und Eis. Komm jeden Tag wieder, das heutige Türchen leuchtet.',
       flavor: 'Geschmack', mix: 'Mix', day: 'Tag', door: 'Türchen {d}',
-      locked: 'Öffnet am {d}. Dezember', open: 'Öffnen', today: 'Heute',
+      locked: 'Öffnet am {d}. Dezember', lockedShort: '{d}. Dez.', open: 'Öffnen', today: 'Heute',
+      todayCard: 'Heutiges Türchen', todayGo: 'Heute öffnen', allOpen: 'Alle Türchen sind offen', browse: 'Zum Kalender', of24: 'von 24',
       statusToday: 'Heute ist Türchen {d} offen.', statusNext: 'Das nächste in {t}',
       statusDone: 'Alle 24 Türchen sind offen. Frohe Feiertage und schöne Sessions!',
       statusBefore: 'Der Kalender startet am 1. Dezember. Bis dahin sind alle Türchen zum Stöbern offen.',
@@ -109,7 +112,8 @@
       h1: 'Адвент-календарь кальянщика',
       lead: 'С 1 по 24 декабря за каждым окошком ждёт зимний вкус или микс: специи, сливки, шоколад и холодок. Заходи каждый день, сегодняшнее окошко светится.',
       flavor: 'Вкус', mix: 'Микс', day: 'День', door: 'Окошко {d}',
-      locked: 'Откроется {d} декабря', open: 'Открыть', today: 'Сегодня',
+      locked: 'Откроется {d} декабря', lockedShort: '{d} дек.', open: 'Открыть', today: 'Сегодня',
+      todayCard: 'Окошко дня', todayGo: 'Открыть сегодня', allOpen: 'Все окошки открыты', browse: 'Смотреть календарь', of24: 'из 24',
       statusToday: 'Сегодня открыто окошко {d}.', statusNext: 'Следующее через {t}',
       statusDone: 'Все 24 окошка открыты. С праздниками и приятных сессий!',
       statusBefore: 'Календарь начнётся 1 декабря. До тех пор все окошки открыты для просмотра.',
@@ -132,6 +136,35 @@
   V.adventTx = function (lang) { return TX[lang || MSP.lang] || TX.en; };
 
   function fill(s, d) { return String(s).replace('{d}', d); }
+
+  /** Snježna kapa za vrata: nepravilni grumeni, kapi preko ivice i par ledenica. Isti oblik za isti dan. */
+  function snowCap(n) {
+    var seed = n * 7919 + 13;
+    var rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    var x = 0, top = 'M0 31 C0 25 3 22 7 21';
+    x = 7;
+    while (x < 193) {
+      var w = 14 + rnd() * 16, nx = Math.min(193, x + w), h = 9 + rnd() * 11;
+      top += ' Q' + ((x + nx) / 2).toFixed(1) + ' ' + (21 - h).toFixed(1) + ' ' + nx.toFixed(1) + ' ' + (19 + rnd() * 4).toFixed(1);
+      x = nx;
+    }
+    top += ' C197 22 200 25 200 31';
+    var bot = '', bx = 200;
+    while (bx > 0) {
+      var st = 9 + rnd() * 16, nbx = Math.max(0, bx - st), drip = rnd() < 0.3 ? 6 + rnd() * 7 : 1 + rnd() * 3;
+      bot += ' Q' + ((bx + nbx) / 2).toFixed(1) + ' ' + (32 + drip).toFixed(1) + ' ' + nbx.toFixed(1) + ' ' + (31 + rnd() * 1.5).toFixed(1);
+      bx = nbx;
+    }
+    var ice = '', ix = 14 + rnd() * 10;
+    while (ix < 188) {
+      var iw = 3 + rnd() * 3, il = 6 + rnd() * 12;
+      ice += '<path d="M' + ix.toFixed(1) + ' 32L' + (ix + iw).toFixed(1) + ' 32L' + (ix + iw * 0.45).toFixed(1) + ' ' + (32 + il).toFixed(1) + 'Z"/>';
+      ix += 16 + rnd() * 26;
+    }
+    return '<svg class="adv-door__snow" viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+      '<g class="adv-ice">' + ice + '</g><path class="adv-cap" d="' + top + bot + 'Z"/>' +
+      '<path class="adv-cap-hi" d="M10 22 Q60 14 100 15 T190 21" /></svg>';
+  }
 
   var IC = {
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -165,10 +198,10 @@
           '<div class="adv-day__in">' + inside(day) + '</div>' +
           '<button type="button" class="adv-door" data-door="' + n + '" aria-expanded="false" aria-label="' + esc(fill(d.door, n)) + '">' +
             '<span class="adv-door__leaf">' +
-              '<span class="adv-door__snow" aria-hidden="true"></span>' +
+              snowCap(n) +
               '<span class="adv-door__n">' + n + '</span>' +
               '<span class="adv-door__cta"><span class="adv-door__open">' + ic('gift') + esc(d.open) + '</span>' +
-                '<span class="adv-door__lock">' + ic('lock') + '<span>' + esc(fill(d.locked, n)) + '</span></span></span>' +
+                '<span class="adv-door__lock" title="' + esc(fill(d.locked, n)) + '">' + ic('lock') + '<span>' + esc(fill(d.lockedShort, n)) + '</span></span></span>' +
               '<span class="adv-door__today">' + esc(d.today) + '</span>' +
             '</span>' +
           '</button>' +
@@ -181,15 +214,23 @@
     return (
       '<div class="adv" id="adv"' + data + '>' +
         '<div class="adv-sky" aria-hidden="true"><span class="adv-flakes"></span><span class="adv-flakes adv-flakes--2"></span></div>' +
-        '<section class="adv-hero" aria-labelledby="adv-h1"><div class="container">' +
-          '<p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>' + esc(d.eyebrow) + '</p>' +
-          '<h1 class="adv-hero__h" id="adv-h1">' + esc(d.h1) + '</h1>' +
-          '<p class="adv-hero__lead">' + esc(d.lead) + '</p>' +
-          '<div class="adv-status" role="status" aria-live="polite">' +
-            '<p class="adv-status__main" id="adv-status">' + ic('snow') + '<span>' + esc(d.statusBefore) + '</span></p>' +
-            '<p class="adv-status__next" id="adv-next" hidden>' + ic('clock') + '<span></span></p>' +
-            '<button type="button" class="btn btn--ghost adv-share" id="adv-share" hidden>' + ic('share') + esc(d.share) + '</button>' +
+        '<section class="adv-hero" aria-labelledby="adv-h1"><div class="container adv-hero__grid">' +
+          '<div class="adv-hero__text">' +
+            '<p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>' + esc(d.eyebrow) + '</p>' +
+            '<h1 class="adv-hero__h" id="adv-h1">' + esc(d.h1) + '</h1>' +
+            '<p class="adv-hero__lead">' + esc(d.lead) + '</p>' +
           '</div>' +
+          '<aside class="adv-today" aria-label="' + esc(d.todayCard) + '">' +
+            snowCap(25) +
+            '<p class="adv-today__k">' + esc(d.todayCard) + '</p>' +
+            '<p class="adv-today__n"><b id="adv-tn">24</b><span>' + esc(d.of24) + '</span></p>' +
+            '<p class="adv-today__s" id="adv-status" role="status" aria-live="polite">' + ic('snow') + '<span>' + esc(d.statusBefore) + '</span></p>' +
+            '<p class="adv-today__next" id="adv-next" hidden>' + ic('clock') + '<span></span></p>' +
+            '<div class="adv-today__go">' +
+              '<a class="btn btn--primary adv-go" id="adv-go" href="#day-1" data-open="' + esc(d.todayGo) + '" data-browse="' + esc(d.browse) + '">' + ic('gift') + '<span>' + esc(d.browse) + '</span></a>' +
+              '<button type="button" class="adv-share" id="adv-share" hidden aria-label="' + esc(d.share) + '" title="' + esc(d.share) + '">' + ic('share') + '</button>' +
+            '</div>' +
+          '</aside>' +
         '</div></section>' +
         '<section class="fsec adv-cal" aria-labelledby="adv-h1"><div class="container">' +
           crumbs +
