@@ -117,6 +117,20 @@
     });
   }
 
+  /** Slika kao SVG ne smije učitati vanjski fajl, pa teksturu duhana ugradi u posudu (bez nje ostanu samo boje). */
+  function inlineTexture(svgs) {
+    var m = /class="bw-tex"[^>]*?href="([^"]+)"/.exec(svgs[0]);
+    if (!m || !window.fetch || !window.FileReader) return Promise.resolve(svgs);
+    return fetch(m[1]).then(function (r) { return r.ok ? r.blob() : Promise.reject(); }).then(function (blob) {
+      return new Promise(function (resolve) {
+        var fr = new FileReader();
+        fr.onload = function () { resolve(svgs.map(function (s) { return s.split(m[1]).join(String(fr.result)); })); };
+        fr.onerror = function () { resolve(svgs); };
+        fr.readAsDataURL(blob);
+      });
+    }).catch(function () { return svgs; });
+  }
+
   function fontsReady() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
     return Promise.all([
@@ -268,7 +282,9 @@
     var svgs = d.bowl ? [d.bowl] : d.ingredients.map(function (i) { return MSP.illustrate(i.illustration, { color: i.color }); });
 
     return fontsReady().then(function () {
-      return Promise.all(svgs.map(function (s) { return svgImage(s, 600); }));
+      return d.bowl ? inlineTexture(svgs) : svgs;
+    }).then(function (list) {
+      return Promise.all(list.map(function (s) { return svgImage(s, 600); }));
     }).then(function (images) {
       // pozadina
       ctx.fillStyle = th.bg;
