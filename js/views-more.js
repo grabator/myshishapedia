@@ -342,58 +342,64 @@
    * Posuda nargile odozgo, duhan podijeljen u sektore tačno po omjeru.
    * Sektori su debeli luk kruga (stroke) sa pathLength=100, pa je dužina luka = procenat.
    */
+  /* Posuda odozgo: duhan svakog okusa u svom omjeru. Boje su dvije-tri površine s nazubljenom granicom,
+     a sjeckani listići (sjene i odsjaji) dolaze iz jedne zajedničke sive teksture koju svaka posuda drugačije okrene. */
+  function bwSeed(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 2147483647; return h || 1; }
+  function bwEdge(ang, seed) {
+    // granica od centra do ivice: cik-cak oko pravca, ista za oba susjedna okusa (nema šava)
+    var pts = [], s = seed;
+    for (var k = 1; k <= 23; k++) {
+      s = (s * 16807) % 2147483647;
+      var rr = k * 4, off = (s / 2147483647 - 0.5) * (k < 4 ? 3 : 10);
+      pts.push([120 + Math.cos(ang) * rr - Math.sin(ang) * off, 120 + Math.sin(ang) * rr + Math.cos(ang) * off]);
+    }
+    return pts;
+  }
+  function bwFmt(p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
   V.bowlTop = function (m, opts) {
     opts = opts || {};
     var id = uid('bw');
     var fl = V.recipeFlavors(m);
-    var R = 44;
-    var circ = 2 * Math.PI * R;
-    var cols = sectorColors(fl);
+    var cols = sectorColors(fl).map(function (c) { return C().mix(c, '#4a2a14', 0.1); });
+    var seed = bwSeed(m.id || 'mix');
+    var R = 92;
+    var shapes = '<circle cx="120" cy="120" r="' + R + '" fill="' + cols[cols.length - 1] + '"/>';
     var start = 0;
-    var sectors = '';
-    var dividers = '';
     m.parts.forEach(function (p, i) {
-      var col = cols[i];
-      var rot = -90 + start * 3.6;
-      // stvarna dužina luka (+ mali preklop da nema šava između sektora)
-      var len = (p.pct / 100) * circ + 0.8;
-      sectors +=
-        '<circle class="bw-sec" cx="120" cy="120" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="' + (R * 2) + '" ' +
-          'stroke-dasharray="' + len.toFixed(2) + ' ' + circ.toFixed(2) + '" transform="rotate(' + rot.toFixed(2) + ' 120 120)" style="--circ:' + circ.toFixed(2) + ';--k:' + i + '"/>';
-      var a = (rot * Math.PI) / 180;
-      dividers += '<line x1="120" y1="120" x2="' + (120 + Math.cos(a) * 88).toFixed(2) + '" y2="' + (120 + Math.sin(a) * 88).toFixed(2) + '" class="bw-div"/>';
+      if (i === m.parts.length - 1) return;
+      var a0 = (-90 + start * 3.6) * Math.PI / 180, a1 = (-90 + (start + p.pct) * 3.6) * Math.PI / 180;
+      var e0 = bwEdge(a0, seed + Math.round(start * 97)), e1 = bwEdge(a1, seed + Math.round((start + p.pct) * 97));
+      var d = 'M120 120L' + e0.map(bwFmt).join('L') +
+        'L' + (120 + Math.cos(a0) * R).toFixed(1) + ' ' + (120 + Math.sin(a0) * R).toFixed(1) +
+        'A' + R + ' ' + R + ' 0 ' + (p.pct > 50 ? 1 : 0) + ' 1 ' + (120 + Math.cos(a1) * R).toFixed(1) + ' ' + (120 + Math.sin(a1) * R).toFixed(1) +
+        'L' + e1.slice().reverse().map(bwFmt).join('L') + 'Z';
+      shapes += '<path d="' + d + '" fill="' + cols[i] + '"/>';
       start += p.pct;
     });
-    // sitna tekstura duhana: kratki potezi preko sektora
-    var shreds = '';
-    for (var k = 0; k < 70; k++) {
-      var ang = k * 2.39996;
-      var rr = 8 + ((k * 37) % 76);
-      var x = 120 + Math.cos(ang) * rr;
-      var y = 120 + Math.sin(ang) * rr;
-      var dx = Math.cos(ang * 3) * 5;
-      var dy = Math.sin(ang * 3) * 5;
-      shreds += 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'q' + (dx / 2 + 2).toFixed(1) + ' ' + (dy / 2 - 2).toFixed(1) + ' ' + dx.toFixed(1) + ' ' + dy.toFixed(1);
-    }
+    var rot = seed % 360;
+    var tex = MSP.texUrl || (typeof document !== 'undefined' && document.body && document.body.getAttribute('data-tex')) || '/tex/tobacco.webp';
     var label = opts.label ? ' role="img" aria-label="' + esc(t('mixes.bowlLabel', { parts: V.recipePartsText(m) })) + '"' : ' aria-hidden="true"';
     return (
       '<svg class="bowl-top' + (opts.cls ? ' ' + opts.cls : '') + '" viewBox="0 0 240 240"' + label + ' focusable="false">' +
         '<defs>' +
-          '<radialGradient id="' + id + '-rim" cx="0.45" cy="0.4" r="0.65"><stop offset="0.7" stop-color="#a0522d"/><stop offset="0.86" stop-color="#7a3b1e"/><stop offset="1" stop-color="#4a220f"/></radialGradient>' +
-          '<radialGradient id="' + id + '-shade" cx="0.5" cy="0.5" r="0.5"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.35"/></radialGradient>' +
-          '<clipPath id="' + id + '-clip"><circle cx="120" cy="120" r="88"/></clipPath>' +
+          '<radialGradient id="' + id + '-rim" cx="0.38" cy="0.32" r="0.75"><stop offset="0.55" stop-color="#c06a38"/><stop offset="0.8" stop-color="#8f4522"/><stop offset="1" stop-color="#4d2010"/></radialGradient>' +
+          '<linearGradient id="' + id + '-gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+          '<radialGradient id="' + id + '-dome" cx="0.42" cy="0.36" r="0.64"><stop offset="0" stop-color="#fff" stop-opacity="0.14"/><stop offset="0.7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.34"/></radialGradient>' +
+          '<radialGradient id="' + id + '-lip" cx="0.5" cy="0.5" r="0.5"><stop offset="0.8" stop-color="#140803" stop-opacity="0"/><stop offset="1" stop-color="#140803" stop-opacity="0.8"/></radialGradient>' +
+          '<clipPath id="' + id + '-clip"><circle cx="120" cy="120" r="86"/></clipPath>' +
         '</defs>' +
-        '<circle cx="120" cy="124" r="112" fill="#000" opacity="0.22"/>' +
+        '<circle cx="120" cy="126" r="113" fill="#000" opacity="0.28"/>' +
         '<circle cx="120" cy="120" r="110" fill="url(#' + id + '-rim)"/>' +
-        '<circle cx="120" cy="120" r="94" fill="#3a1d0e"/>' +
-        '<g clip-path="url(#' + id + '-clip)">' +
-          sectors +
-          '<path d="' + shreds + '" fill="none" stroke="#2a1408" stroke-opacity="0.28" stroke-width="1.6" stroke-linecap="round"/>' +
-          (m.parts.length > 1 ? dividers : '') +
-          '<circle cx="120" cy="120" r="88" fill="url(#' + id + '-shade)"/>' +
+        '<circle cx="120" cy="120" r="109" fill="none" stroke="url(#' + id + '-gl)" stroke-width="2.5"/>' +
+        '<circle cx="120" cy="120" r="92" fill="#1f0e06"/>' +
+        '<circle cx="120" cy="120" r="92" fill="none" stroke="#e39a63" stroke-opacity="0.35" stroke-width="1.5"/>' +
+        '<g clip-path="url(#' + id + '-clip)" style="isolation:isolate">' +
+          shapes +
+          // siva tekstura (50% siva = bez promjene): tamnije su sjene i razmaci, svjetlije odsjaji listića
+          '<image class="bw-tex" style="mix-blend-mode:hard-light" href="' + tex + '" x="-10" y="-10" width="260" height="260" preserveAspectRatio="none" transform="rotate(' + rot + ' 120 120)"/>' +
+          '<circle cx="120" cy="120" r="86" fill="url(#' + id + '-dome)"/>' +
         '</g>' +
-        '<circle cx="120" cy="120" r="102" fill="none" stroke="#c77a45" stroke-opacity="0.55" stroke-width="2"/>' +
-        '<ellipse cx="92" cy="62" rx="26" ry="8" fill="#fff" opacity="0.14" transform="rotate(-28 92 62)"/>' +
+        '<circle cx="120" cy="120" r="86" fill="url(#' + id + '-lip)"/>' +
       '</svg>'
     );
   };
@@ -401,19 +407,32 @@
   function strengthBadge(m) {
     return '<span class="rbadge rbadge--' + m.strength + '"><span class="rbadge__dots" aria-hidden="true">' +
       ['light', 'medium', 'strong'].map(function (s, i) { return '<i' + (i <= ['light', 'medium', 'strong'].indexOf(m.strength) ? ' class="on"' : '') + '></i>'; }).join('') +
-      '</span>' + esc(t('mixes.strengthLabel')) + ': ' + esc(t('mixes.strength.' + m.strength)) + '</span>';
+      '</span><span class="rbadge__k">' + esc(t('mixes.strengthLabel')) + ':</span>' + esc(t('mixes.strength.' + m.strength)) + '</span>';
   }
 
   V.recipeCard = function (m, headingTag, i) {
     var h = headingTag || 'h3';
     var th = V.recipeTheme(m);
+    var fl = V.recipeFlavors(m);
+    var cols = sectorColors(fl);
+    var c2 = cols[1] || cols[0];
+    var p1 = m.parts[0].pct;
+    var rows = m.parts.map(function (p, k) {
+      var f = fl[k], b = f && V.brandOf(f);
+      return '<span class="rcard__fl" style="--dot:' + cols[k] + '">' +
+        '<span class="rcard__dot" aria-hidden="true"></span>' +
+        '<span class="rcard__fn"><span class="rcard__fname">' + esc(f ? f.name : p.flavor) + '</span>' +
+          (b ? '<span class="rcard__fb">' + esc(b.name) + '</span>' : '') + '</span>' +
+        '<span class="rcard__pct">' + p.pct + '%</span></span>';
+    }).join('');
     return (
       '<a class="rcard" href="' + V.recipeUrl(m) + '" data-rid="' + esc(m.id) + '" data-veil="' + th.veil + '" data-tags="' + esc(m.tags.join(' ')) + '" data-strength="' + m.strength + '" style="--i:' + (i || 0) + ';' +
-        '--rc-bg:' + th.bg + ';--rc-text:' + th.text + ';--rc-muted:' + th.muted + ';--rc-accent:' + th.accentInk + ';--rc-glow:' + th.surface2 + '">' +
-        '<span class="rcard__bowl">' + V.bowlTop(m, { cls: 'bowl-top--card' }) + '</span>' +
+        '--rc-c1:' + cols[0] + ';--rc-c2:' + c2 + ';--rc-p1:' + p1 + '%;--rc-accent:' + th.accentInk + '">' +
+        '<span class="rcard__bowl"><span class="rcard__ring" aria-hidden="true"></span>' + V.bowlTop(m, { cls: 'bowl-top--card' }) + '</span>' +
         '<span class="rcard__body">' +
           '<' + h + ' class="rcard__name">' + esc(L(m.name)) + '</' + h + '>' +
-          '<span class="rcard__parts">' + esc(V.recipePartsText(m)) + '</span>' +
+          '<span class="rcard__parts sr-only">' + esc(V.recipePartsText(m)) + '</span>' +
+          '<span class="rcard__fls" aria-hidden="true">' + rows + '</span>' +
           '<span class="rcard__meta">' + strengthBadge(m) + '</span>' +
         '</span>' +
         '<span class="card__arrow" aria-hidden="true">' + icon('arrowUpRight') + '</span>' +
