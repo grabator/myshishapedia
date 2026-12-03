@@ -1398,6 +1398,7 @@
           '<div class="hero__stage">' + V.hookahStage(Object.assign({}, th, { hk: Object.assign({}, th.hk, { water: V.themeFor(now).hk.water }) })).replace('<div class="hookah" data-hookah>', hx2Scene() + '<div class="hookah" data-hookah>') + '</div>' +
         '</div>' +
       '</section>' +
+      (V.adventPromo ? V.adventPromo() : '') +
       V.recentStrip() +
       V.recoSection() +
       V.fotdSection(V.fotdPick(new Date())) +

@@ -38,7 +38,7 @@
       lead: 'Od 1. do 24. decembra iza svakog prozorčića čeka jedan zimski okus ili miks: začini, krema, čokolada i led. Vrati se svaki dan, današnji prozorčić svijetli.',
       flavor: 'Okus', mix: 'Miks', day: 'Dan', door: 'Prozorčić {d}',
       locked: 'Otvara se {d}. decembra', lockedShort: '{d}. dec.', open: 'Otvori', today: 'Danas',
-      todayCard: 'Današnji prozorčić', todayGo: 'Otvori danas', allOpen: 'Svi prozorčići su otvoreni', browse: 'Pogledaj kalendar', of24: 'od 24',
+      promoT: 'Danas se otvara prozorčić {d}', promoText: 'Svaki dan u decembru jedan zimski okus ili miks iza vrata. Otvori današnji.', todayCard: 'Današnji prozorčić', todayGo: 'Otvori danas', allOpen: 'Svi prozorčići su otvoreni', browse: 'Pogledaj kalendar', of24: 'od 24',
       statusToday: 'Danas je otvoren prozorčić {d}.', statusNext: 'Sljedeći za {t}',
       statusDone: 'Svih 24 prozorčića je otvoreno. Sretni praznici i ugodne sesije!',
       statusBefore: 'Kalendar počinje 1. decembra. Do tada su svi prozorčići otvoreni za pregled.',
@@ -63,7 +63,7 @@
       lead: 'From December 1 to 24, a winter flavor or mix waits behind every door: spice, cream, chocolate and ice. Come back every day, today’s door is glowing.',
       flavor: 'Flavor', mix: 'Mix', day: 'Day', door: 'Door {d}',
       locked: 'Opens December {d}', lockedShort: 'Dec {d}', open: 'Open', today: 'Today',
-      todayCard: 'Today\u2019s door', todayGo: 'Open today', allOpen: 'Every door is open', browse: 'Browse the calendar', of24: 'of 24',
+      promoT: 'Door {d} opens today', promoText: 'Every day in December, a winter flavor or mix waits behind a door. Open today\u2019s.', todayCard: 'Today\u2019s door', todayGo: 'Open today', allOpen: 'Every door is open', browse: 'Browse the calendar', of24: 'of 24',
       statusToday: 'Door {d} is open today.', statusNext: 'Next one in {t}',
       statusDone: 'All 24 doors are open. Happy holidays and enjoy your sessions!',
       statusBefore: 'The calendar starts on December 1. Until then, every door is open to browse.',
@@ -88,7 +88,7 @@
       lead: 'Vom 1. bis 24. Dezember wartet hinter jedem Türchen ein Winter-Geschmack oder Mix: Gewürze, Sahne, Schokolade und Eis. Komm jeden Tag wieder, das heutige Türchen leuchtet.',
       flavor: 'Geschmack', mix: 'Mix', day: 'Tag', door: 'Türchen {d}',
       locked: 'Öffnet am {d}. Dezember', lockedShort: '{d}. Dez.', open: 'Öffnen', today: 'Heute',
-      todayCard: 'Heutiges Türchen', todayGo: 'Heute öffnen', allOpen: 'Alle Türchen sind offen', browse: 'Zum Kalender', of24: 'von 24',
+      promoT: 'Heute öffnet Türchen {d}', promoText: 'Jeden Tag im Dezember wartet ein Winter-Geschmack oder Mix hinter einem Türchen.', todayCard: 'Heutiges Türchen', todayGo: 'Heute öffnen', allOpen: 'Alle Türchen sind offen', browse: 'Zum Kalender', of24: 'von 24',
       statusToday: 'Heute ist Türchen {d} offen.', statusNext: 'Das nächste in {t}',
       statusDone: 'Alle 24 Türchen sind offen. Frohe Feiertage und schöne Sessions!',
       statusBefore: 'Der Kalender startet am 1. Dezember. Bis dahin sind alle Türchen zum Stöbern offen.',
@@ -113,7 +113,7 @@
       lead: 'С 1 по 24 декабря за каждым окошком ждёт зимний вкус или микс: специи, сливки, шоколад и холодок. Заходи каждый день, сегодняшнее окошко светится.',
       flavor: 'Вкус', mix: 'Микс', day: 'День', door: 'Окошко {d}',
       locked: 'Откроется {d} декабря', lockedShort: '{d} дек.', open: 'Открыть', today: 'Сегодня',
-      todayCard: 'Окошко дня', todayGo: 'Открыть сегодня', allOpen: 'Все окошки открыты', browse: 'Смотреть календарь', of24: 'из 24',
+      promoT: 'Сегодня открывается окошко {d}', promoText: 'Каждый день декабря за окошком ждёт зимний вкус или микс.', todayCard: 'Окошко дня', todayGo: 'Открыть сегодня', allOpen: 'Все окошки открыты', browse: 'Смотреть календарь', of24: 'из 24',
       statusToday: 'Сегодня открыто окошко {d}.', statusNext: 'Следующее через {t}',
       statusDone: 'Все 24 окошка открыты. С праздниками и приятных сессий!',
       statusBefore: 'Календарь начнётся 1 декабря. До тех пор все окошки открыты для просмотра.',
@@ -133,37 +133,54 @@
       metaDesc: 'Каждый день с 1 по 24 декабря новый зимний вкус или микс для кальяна: чай, корица, какао, глинтвейн и холодок. Открой сегодняшнее окошко.'
     }
   };
+  /** Traka na početnoj: skrivena u HTML-u, js/app.js je pokaže samo u decembru i upiše današnji dan. */
+  V.adventPromo = function () {
+    var d = V.adventTx();
+    return '<section class="advpromo" id="advpromo" hidden aria-labelledby="advpromo-title" data-t-today="' + esc(d.promoT) + '" data-t-done="' + esc(d.allOpen) + '" data-t-go="' + esc(d.todayGo) + '" data-t-browse="' + esc(d.browse) + '">' +
+      '<div class="container"><a class="advpromo__card" href="' + V.url('advent') + '">' +
+        snowCap(26, 200, 'advpromo__snow--s') + snowCap(27, 620, 'advpromo__snow--l') +
+        '<span class="advpromo__art" aria-hidden="true"><i class="advpromo__d advpromo__d--a"></i><i class="advpromo__d advpromo__d--b"><b>1</b></i><i class="advpromo__d advpromo__d--c"></i></span>' +
+        '<span class="advpromo__body">' +
+          '<span class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>' + esc(MSP.t ? MSP.t('nav.advent') : d.h1) + '</span>' +
+          '<span class="advpromo__title" id="advpromo-title">' + esc(fill(d.promoT, 1)) + '</span>' +
+          '<span class="advpromo__text">' + esc(d.promoText) + '</span>' +
+          '<span class="btn btn--primary advpromo__cta">' + ic('gift') + '<span>' + esc(d.todayGo) + '</span></span>' +
+        '</span>' +
+      '</a></div></section>';
+  };
+
   V.adventTx = function (lang) { return TX[lang || MSP.lang] || TX.en; };
 
   function fill(s, d) { return String(s).replace('{d}', d); }
 
   /** Snježna kapa za vrata: nepravilni grumeni, kapi preko ivice i par ledenica. Isti oblik za isti dan. */
-  function snowCap(n) {
+  function snowCap(n, W, cls) {
+    W = W || 200;
     var seed = n * 7919 + 13;
     var rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     var x = 0, top = 'M0 31 C0 25 3 22 7 21';
     x = 7;
-    while (x < 193) {
-      var w = 14 + rnd() * 16, nx = Math.min(193, x + w), h = 9 + rnd() * 11;
+    while (x < W - 7) {
+      var w = 14 + rnd() * 16, nx = Math.min(W - 7, x + w), h = 9 + rnd() * 11;
       top += ' Q' + ((x + nx) / 2).toFixed(1) + ' ' + (21 - h).toFixed(1) + ' ' + nx.toFixed(1) + ' ' + (19 + rnd() * 4).toFixed(1);
       x = nx;
     }
-    top += ' C197 22 200 25 200 31';
-    var bot = '', bx = 200;
+    top += ' C' + (W - 3) + ' 22 ' + W + ' 25 ' + W + ' 31';
+    var bot = '', bx = W;
     while (bx > 0) {
       var st = 9 + rnd() * 16, nbx = Math.max(0, bx - st), drip = rnd() < 0.3 ? 6 + rnd() * 7 : 1 + rnd() * 3;
       bot += ' Q' + ((bx + nbx) / 2).toFixed(1) + ' ' + (32 + drip).toFixed(1) + ' ' + nbx.toFixed(1) + ' ' + (31 + rnd() * 1.5).toFixed(1);
       bx = nbx;
     }
     var ice = '', ix = 14 + rnd() * 10;
-    while (ix < 188) {
+    while (ix < W - 12) {
       var iw = 3 + rnd() * 3, il = 6 + rnd() * 12;
       ice += '<path d="M' + ix.toFixed(1) + ' 32L' + (ix + iw).toFixed(1) + ' 32L' + (ix + iw * 0.45).toFixed(1) + ' ' + (32 + il).toFixed(1) + 'Z"/>';
       ix += 16 + rnd() * 26;
     }
-    return '<svg class="adv-door__snow" viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+    return '<svg class="adv-door__snow' + (cls ? ' ' + cls : '') + '" viewBox="0 0 ' + W + ' 48" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
       '<g class="adv-ice">' + ice + '</g><path class="adv-cap" d="' + top + bot + 'Z"/>' +
-      '<path class="adv-cap-hi" d="M10 22 Q60 14 100 15 T190 21" /></svg>';
+      '<path class="adv-cap-hi" d="M10 22 Q' + (W * 0.3) + ' 14 ' + (W / 2) + ' 15 T' + (W - 10) + ' 21" /></svg>';
   }
 
   var IC = {

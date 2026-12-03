@@ -520,7 +520,28 @@
     });
   }
 
+  /* Traka adventskog kalendara na početnoj: samo u decembru (po vremenu u Sarajevu). */
+  function adventPromo() {
+    var el = document.getElementById('advpromo');
+    if (!el) return;
+    var p = {};
+    try {
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Sarajevo', month: 'numeric', day: 'numeric' })
+        .formatToParts(new Date()).forEach(function (x) { p[x.type] = +x.value; });
+    } catch (e) { var d0 = new Date(); p = { month: d0.getMonth() + 1, day: d0.getDate() }; }
+    if (p.month !== 12) return;
+    var live = p.day <= 24, n = live ? p.day : 24;
+    var at = function (k) { return el.getAttribute('data-t-' + k) || ''; };
+    el.querySelector('.advpromo__title').textContent = live ? at('today').replace('{d}', n) : at('done');
+    el.querySelector('.advpromo__d--b b').textContent = n;
+    el.querySelector('.advpromo__cta span').textContent = live ? at('go') : at('browse');
+    var a = el.querySelector('.advpromo__card');
+    if (live) a.setAttribute('href', a.getAttribute('href').split('#')[0] + '#day-' + n);
+    el.hidden = false;
+  }
+
   function mountHome() {
+    adventPromo();
     var th = V.themeFor(null);
     var hero = els.main.querySelector('.hero');
     bindCatalog();
