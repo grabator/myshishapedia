@@ -168,3 +168,25 @@
 .adv[data-js] .adv-day.is-locked .adv-day__in { display: none; }
 .adv[data-js] .adv-day.is-locked .adv-day__box { flex: none; height: clamp(210px, 30vw, 420px); }
 @media (min-width: 1080px) { .adv[data-js] .adv-day.is-locked .adv-day__box { height: auto; flex: 1; min-height: 400px; } }
+
+/* miks preko cijele širine na telefonu: posuda lijevo, okusi desno */
+@media (max-width: 719px) {
+  .adv-day .rcard { flex-direction: row; align-items: center; gap: 4px; min-height: 0; }
+  .adv-day .rcard__bowl { flex: 0 0 40%; width: auto; max-width: 180px; margin: 46px 0 18px 16px; }
+  .adv-day .rcard__body { flex: 1; min-width: 0; margin: 0; padding: 46px 16px 18px 12px; gap: 10px; }
+  .adv-day .rcard__name { font-size: 1.35rem; }
+  .adv-day .rcard__fls { gap: 6px; }
+  .adv-day .rcard__fl { gap: 8px; }
+  .adv-day .rcard__dot { width: 10px; height: 10px; }
+  .adv-day .rcard__fname { font-size: 0.875rem; }
+  .adv-day .rcard__fb { display: none; }
+  .adv-day .rcard__pct { font-size: 0.875rem; }
+  .adv-day .rcard .card__arrow { display: grid; top: 12px; right: 12px; width: 38px; height: 38px; }
+  .adv-day .rcard .rbadge__k { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+@media (max-width: 379px) {
+  .adv-day .rcard__bowl { flex-basis: 36%; margin-left: 12px; }
+  .adv-day .rcard__body { padding: 46px 12px 16px 8px; }
+  .adv-day .rcard__name { font-size: 1.2rem; }
+  .adv-day .rcard .rbadge__k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

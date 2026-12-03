@@ -401,19 +401,32 @@
   function strengthBadge(m) {
     return '<span class="rbadge rbadge--' + m.strength + '"><span class="rbadge__dots" aria-hidden="true">' +
       ['light', 'medium', 'strong'].map(function (s, i) { return '<i' + (i <= ['light', 'medium', 'strong'].indexOf(m.strength) ? ' class="on"' : '') + '></i>'; }).join('') +
-      '</span>' + esc(t('mixes.strengthLabel')) + ': ' + esc(t('mixes.strength.' + m.strength)) + '</span>';
+      '</span><span class="rbadge__k">' + esc(t('mixes.strengthLabel')) + ':</span>' + esc(t('mixes.strength.' + m.strength)) + '</span>';
   }
 
   V.recipeCard = function (m, headingTag, i) {
     var h = headingTag || 'h3';
     var th = V.recipeTheme(m);
+    var fl = V.recipeFlavors(m);
+    var cols = sectorColors(fl);
+    var c2 = cols[1] || cols[0];
+    var p1 = m.parts[0].pct;
+    var rows = m.parts.map(function (p, k) {
+      var f = fl[k], b = f && V.brandOf(f);
+      return '<span class="rcard__fl" style="--dot:' + cols[k] + '">' +
+        '<span class="rcard__dot" aria-hidden="true"></span>' +
+        '<span class="rcard__fn"><span class="rcard__fname">' + esc(f ? f.name : p.flavor) + '</span>' +
+          (b ? '<span class="rcard__fb">' + esc(b.name) + '</span>' : '') + '</span>' +
+        '<span class="rcard__pct">' + p.pct + '%</span></span>';
+    }).join('');
     return (
       '<a class="rcard" href="' + V.recipeUrl(m) + '" data-rid="' + esc(m.id) + '" data-veil="' + th.veil + '" data-tags="' + esc(m.tags.join(' ')) + '" data-strength="' + m.strength + '" style="--i:' + (i || 0) + ';' +
-        '--rc-bg:' + th.bg + ';--rc-text:' + th.text + ';--rc-muted:' + th.muted + ';--rc-accent:' + th.accentInk + ';--rc-glow:' + th.surface2 + '">' +
-        '<span class="rcard__bowl">' + V.bowlTop(m, { cls: 'bowl-top--card' }) + '</span>' +
+        '--rc-c1:' + cols[0] + ';--rc-c2:' + c2 + ';--rc-p1:' + p1 + '%;--rc-accent:' + th.accentInk + '">' +
+        '<span class="rcard__bowl"><span class="rcard__ring" aria-hidden="true"></span>' + V.bowlTop(m, { cls: 'bowl-top--card' }) + '</span>' +
         '<span class="rcard__body">' +
           '<' + h + ' class="rcard__name">' + esc(L(m.name)) + '</' + h + '>' +
-          '<span class="rcard__parts">' + esc(V.recipePartsText(m)) + '</span>' +
+          '<span class="rcard__parts sr-only">' + esc(V.recipePartsText(m)) + '</span>' +
+          '<span class="rcard__fls" aria-hidden="true">' + rows + '</span>' +
           '<span class="rcard__meta">' + strengthBadge(m) + '</span>' +
         '</span>' +
         '<span class="card__arrow" aria-hidden="true">' + icon('arrowUpRight') + '</span>' +
