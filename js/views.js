@@ -687,6 +687,7 @@
       { key: 'creators', page: 'creators', match: ['creators', 'creator', 'cmix'] },
       { key: 'fmap', page: 'fmap', match: ['fmap'], badge: true },
       { key: 'studio', page: 'studio', match: ['studio'], badge: true },
+      { key: 'advent', page: 'advent', match: ['advent'], badge: true },
       { key: 'top', page: 'top', match: ['top'] },
       { key: 'shelf', page: 'shelf', match: ['shelf'] },
       { key: 'session', page: 'session', match: ['session'] },
@@ -745,6 +746,7 @@
   function navItem(page) { return NAV[0].items.filter(function (x) { return x.page === page; })[0]; }
   var NAV_FMAP = navItem('fmap');
   var NAV_STUDIO = navItem('studio');
+  var NAV_ADVENT = navItem('advent');
   var MENU_TILES = [
     { n: NAV[0].items[0], fx: 'lava', color: '#ff8a3d' },
     { n: NAV[0].items[1], fx: 'ring', color: '#e8457a' },
@@ -823,6 +825,11 @@
         '<span class="msurprise__sub" aria-live="polite">' + esc(t('nav.surpriseSub')) + '</span>' +
         icon('arrowRight') +
       '</button>' +
+      '<a class="menu-link madvent" href="' + V.url('advent') + '"' + curAttr(NAV_ADVENT, desc) + ' style="--i:' + (k++) + '">' +
+        '<span class="madvent__art" aria-hidden="true"><i>1</i><i>2</i><i>3</i></span>' +
+        '<span class="mshelf__text"><span class="mshelf__name">' + esc(t('nav.advent')) + ' <span class="nav-new">' + esc(t('nav.newBadge')) + '</span></span><span class="mshelf__sub">' + esc(t('nav.adventSub')) + '</span></span>' +
+        icon('arrowRight') +
+      '</a>' +
       '<div class="mpair mtrio mquad">' +
       '<a class="menu-link mgame mstudio" href="' + V.url('studio') + '"' + curAttr(NAV_STUDIO, desc) + ' style="--i:' + (k++) + '">' +
         '<span class="mstudio__art" aria-hidden="true">' + icon('spark') + '</span>' +
@@ -937,7 +944,7 @@
     var year = desc.year || new Date().getFullYear();
     var email = (cfg && cfg.AUTHOR_EMAIL) || '';
     var name = (cfg && cfg.AUTHOR_NAME) || 'Graba';
-    var links = ['flavors', 'brands', 'collections', 'compare', 'mixes', 'creators', 'top', 'shelf', 'session', 'journal', 'mixer', 'quiz', 'game', 'fmap', 'studio', 'guide', 'tips', 'articles', 'history', 'glossary', 'gear', 'bars', 'loungeInfo', 'about'].map(function (p) {
+    var links = ['flavors', 'brands', 'collections', 'compare', 'mixes', 'creators', 'top', 'shelf', 'session', 'journal', 'mixer', 'quiz', 'game', 'fmap', 'studio', 'advent', 'guide', 'tips', 'articles', 'history', 'glossary', 'gear', 'bars', 'loungeInfo', 'about'].map(function (p) {
       return '<li><a href="' + V.url(p) + '">' + esc(t('nav.' + (p === 'flavors' ? 'allFlavors' : p))) + '</a></li>';
     }).join('');
     return (
@@ -2684,6 +2691,13 @@
         out.title = stm.title;
         out.description = stm.description;
         out.ogImage = '/studio/og.jpg';
+        break;
+      case 'advent':
+        out.main = V.pageAdvent(desc, crumbs);
+        var adm = V.adventMeta();
+        out.title = adm.title;
+        out.description = adm.description;
+        out.ogImage = '/advent/og.jpg';
         break;
       case 'fmap':
         out.main = V.pageFlavorMap(desc, crumbs);

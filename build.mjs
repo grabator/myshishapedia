@@ -64,6 +64,7 @@ const SOURCES = [
   'js/views-bars.js',
   'js/views-fmap.js',
   'js/views-studio.js',
+  'js/views-advent.js',
   'js/views-history.js',
   'data/articles.js',
   'js/views-articles.js',
@@ -123,7 +124,8 @@ const ASSETS = ['css/style.css', 'js/strings.js', 'js/strings-de.js', 'data/de.j
   'js/search.js', 'js/forms.js', 'js/share.js', 'js/ratings.js', 'js/shelf.js', 'js/qr.js', 'js/journal.js', 'js/session.js', 'js/pwa.js', 'data/lounges.js', 'js/lounge.js', 'data/history.js', 'js/history.js', 'favicon.svg',
   'css/game.css', 'js/strings-game.js', 'js/game-core.js', 'js/game-art.js', 'js/game.js', 'js/creators.js', 'js/bars.js', 'css/bars.css', 'js/vendor/leaflet.js', 'css/vendor/leaflet.css',
   'css/stemless.css', 'js/stemless.js', 'js/views-fmap.js', 'js/fmap.js', 'css/fmap.css', 'css/clean.css', 'js/clean.js', 'js/hookah3d.js', 'static/models/nargila.glb',
-  'js/views-studio.js', 'js/studio.js', 'css/studio.css', 'js/studio3d.js', 'static/models/bowl-egypt.glb'];
+  'js/views-studio.js', 'js/studio.js', 'css/studio.css', 'js/studio3d.js', 'static/models/bowl-egypt.glb',
+  'js/advent.js', 'css/advent.css'];
 const VERSION = {};
 for (const a of ASSETS) VERSION[a] = hashOf(a);
 const asset = (p) => '/' + p.replace(/^static\//, '') + '?v=' + VERSION[p];
@@ -161,7 +163,8 @@ const PAGE_SCRIPTS = {
   barCity: ['js/bars.js'],
   game: ['js/strings-game.js', 'js/game-core.js', 'js/game-art.js', 'js/game.js'],
   fmap: ['js/views-fmap.js', 'js/fmap.js'],
-  studio: ['js/views-studio.js', 'js/studio.js']
+  studio: ['js/views-studio.js', 'js/studio.js'],
+  advent: ['js/advent.js']
 };
 
 // Stilovi koji trebaju samo jednoj stranici (ostale stranice ih ne preuzimaju).
@@ -171,7 +174,8 @@ const PAGE_STYLES = {
   barCity: ['css/bars.css'],
   lounge: ['css/bars.css'],
   fmap: ['css/fmap.css'],
-  studio: ['css/studio.css']
+  studio: ['css/studio.css'],
+  advent: ['css/advent.css']
 };
 
 /* ------------------------------------------------------------------ */
@@ -664,6 +668,7 @@ function pageList() {
     for (const lg of V.lounges()) list.push({ lang, page: 'lounge', id: lg.id, lounge: lg, url: V.urlFor(lang, 'lounge', lg.id) });
     list.push({ lang, page: 'fmap', url: V.urlFor(lang, 'fmap') });
     list.push({ lang, page: 'studio', url: V.urlFor(lang, 'studio') });
+    list.push({ lang, page: 'advent', url: V.urlFor(lang, 'advent') });
     list.push({ lang, page: 'bars', url: V.urlFor(lang, 'bars') });
     for (const c of V.barCityPages()) list.push({ lang, page: 'barCity', id: c.id, city: c, url: V.barCityUrl(c, lang) });
     list.push({ lang, page: 'notfound', url: '/' + lang + '/404.html', year: null });
@@ -809,6 +814,7 @@ function writeSearchIndex() {
     // mapa okusa
     add('page', MSP.t('nav.fmap'), V.fmapTx().lead, V.url('fmap'), '', LANGS.map((l) => MSP.strings[l].nav.fmap).concat(['flavor map', 'mapa okusa', 'geschmackskarte']));
     add('page', 'Bowl Studio', V.studioTx().lead, V.url('studio'), '', ['bowl studio', 'punjenje glave', 'pack bowl', 'kopf bauen', 'забивка чаши']);
+    add('page', V.adventTx().h1, V.adventTx().lead, V.url('advent'), '', ['advent', 'adventski kalendar', 'advent calendar', 'adventskalender', 'адвент календарь', 'decembar', 'december', 'winter']);
     // nargila barovi: stranica BiH i gradovi (pretraga i po imenu lokala)
     add('page', MSP.t('nav.bars'), V.barsTx('lead'), V.url('bars'), '', LANGS.map((l) => MSP.strings[l].nav.bars).concat(['nargila bar', 'shisha bar', 'hookah lounge']));
     for (const c of V.barCityPages()) {
@@ -1253,6 +1259,8 @@ function checkData() {
   }
   for (const pt of H.parts) for (const stp of pt.steps) if (!srcOk(stp.src)) errors.push(`historija dijelovi ${pt.id}: korak bez izvora`);
   for (const q of H.quiz || []) if (!(q.o[q.a])) errors.push('historija kviz: tačan odgovor ne postoji');
+  // adventski kalendar: 24 dana, svaki okus i miks postoji
+  errors.push(...V.adventCheck());
   // Poglavlja: tekst na oba jezika, svaki pasus sa izvorom koji postoji, izvori se koriste, linkovi postoje
   const CHS = V.historyChapters();
   const chSlugs = new Set();
