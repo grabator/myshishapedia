@@ -226,6 +226,8 @@
       "fmap": "Geschmackskarte",
       "studio": "Bowl Studio",
       "studioSub": "Kopf bauen in 3D",
+      "advent": "Adventskalender",
+      "adventSub": "24 Winter-Sorten, eine pro Tag",
       "fmapSub": "Alle Sorten auf einer Karte",
       "bars": "Shisha-Bars",
       "barsSub": "Karte nach Stadt und die nächste Bar",
