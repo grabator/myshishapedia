@@ -2481,7 +2481,7 @@ button { cursor: pointer; }
   padding: env(safe-area-inset-top) max(16px, calc((100% - 528px) / 2)) 0;
 }
 .menu-overlay__inner > * { flex-shrink: 0; }
-.menu-overlay__nav { display: grid; gap: 10px; padding-top: 4px; }
+.menu-overlay__nav { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 10px; padding-top: 4px; }
 .msearch, .mtile, .msurprise, .mshelf, .mlist, .menu-overlay__foot {
   opacity: 0;
   transform: translate3d(0, 18px, 0) scale(0.98);
@@ -9656,7 +9656,7 @@ a.crt-video__play { text-decoration: none; }
 .mstudio__art { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 10px; background: radial-gradient(circle at 50% 70%, #3a2414, #150d08); border: 1px solid rgba(242, 163, 60, 0.35); color: #f2a33c; }
 .mstudio__art .icon { width: 18px; height: 18px; }
 /* Adventski kalendar: jedan niski red iznad pločica (sezonski) */
-.madvent { display: flex; align-items: center; gap: 12px; min-height: clamp(40px, calc(var(--mh) * 0.055), 48px); padding: 6px 14px; border-radius: 16px; color: var(--c-text); text-decoration: none;
+.madvent { display: flex; align-items: center; gap: 12px; min-width: 0; overflow: hidden; min-height: clamp(40px, calc(var(--mh) * 0.055), 48px); padding: 6px 14px; border-radius: 16px; color: var(--c-text); text-decoration: none;
   border: 1px solid rgba(169, 199, 255, 0.4); background: linear-gradient(120deg, rgba(43, 79, 134, 0.42), rgba(201, 55, 44, 0.2)); }
 .madvent[aria-current='page'] { border-color: #a9c7ff; }
 .madvent .mshelf__text { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
@@ -9669,6 +9669,14 @@ a.crt-video__play { text-decoration: none; }
 .madvent__art i:nth-child(1) { background: #c9372c; }
 .madvent__art i:nth-child(2) { background: #23735a; }
 .madvent__art i:nth-child(3) { background: #2b4f86; }
+@media (max-width: 419px) { .madvent .mshelf__sub { display: none; } }
+@media (max-width: 359px) {
+  .madvent { gap: 8px; padding-inline: 12px; }
+  .madvent__art { gap: 2px; }
+  .madvent__art i { width: 14px; height: 18px; }
+  .madvent .mshelf__name { font-size: 0.82rem; }
+  .madvent .nav-new { font-size: 0.55rem; padding: 1px 5px; }
+}
 .mtrio .mgame__art { transform: scale(0.88); transform-origin: left top; }
 /* Otkrij i Nargila: dvije kartice, ikonica i strelica u svakom redu */
 .mlists { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 2px; }
